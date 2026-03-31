@@ -26,6 +26,7 @@ local PlayerTab=Window:CreateTab("👥 Player")
 local GameTab=Window:CreateTab("🎮 Game")
 local ExternalTab=Window:CreateTab("📜 External Scripts")
 local MiscTab=Window:CreateTab("🧩 Misc")
+local VisualTab=Window:CreateTab("👁️ Visual")
 
 KeyTab:CreateInput({
 Name="Enter Key",
@@ -348,5 +349,147 @@ Name="Server Hop",
 Callback=function()
 if not unlocked then return end
 game:GetService("TeleportService"):Teleport(game.PlaceId)
+end
+})
+
+VisualTab:CreateToggle({
+Name="Doors Esp (Cannot Disable)",
+Callback=function(v)
+if not unlocked then return end
+task.spawn(function()
+local r=workspace:WaitForChild("CurrentRooms")
+while task.wait(2) do
+for _,o in ipairs(r:GetDescendants()) do
+if o:IsA("BasePart") and o.Name=="Exit" and not o:FindFirstChild("ExitESP") then
+local h=Instance.new("Highlight",o)
+h.Name="ExitESP"
+h.FillColor=Color3.fromRGB(255,0,0)
+h.OutlineColor=Color3.fromRGB(255,255,255)
+h.FillTransparency=0.5
+h.OutlineTransparency=0
+h.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop
+o.Material=Enum.Material.Neon
+o.Transparency=0.6
+end
+end
+end
+end)
+end
+})
+
+VisualTab:CreateToggle({
+Name="Entities Nearby Notifications",
+Callback=function(v)
+if not unlocked then return end
+local last={}
+game:GetService("RunService").RenderStepped:Connect(function()
+local p=game.Players.LocalPlayer
+if p.Character and p.Character.PrimaryPart then
+for _,e in pairs(workspace:WaitForChild("Entities"):GetChildren()) do
+if e:IsA("Model") and e.PrimaryPart then
+local d=(e.PrimaryPart.Position - p.Character.PrimaryPart.Position).Magnitude
+if d<=151 then
+if not last[e] or tick()-last[e]>=5 then
+game:GetService("StarterGui"):SetCore("SendNotification",{Title="Nearby",Text=e.Name,Duration=3})
+last[e]=tick()
+end
+else
+last[e]=nil
+end
+end
+end
+end
+end)
+end
+})
+
+VisualTab:CreateToggle({
+Name="Entity Notifications",
+Callback=function(v)
+if not unlocked then return end
+workspace:WaitForChild("Entities").ChildAdded:Connect(function(c)
+game:GetService("StarterGui"):SetCore("SendNotification",{Title="Spawned",Text=c.Name,Duration=3})
+end)
+end
+})
+
+VisualTab:CreateToggle({
+Name="Delete Glare",
+Callback=function(v)
+if not unlocked then return end
+while true do
+for _,v in pairs(workspace.Entities:GetDescendants()) do
+if v.Name=="Glare" then
+v:Destroy()
+end
+end
+task.wait()
+end
+end
+})
+
+VisualTab:CreateSlider({
+Name="Amethyst (Visual)",
+Range={0,1000000},
+Increment=1,
+CurrentValue=0,
+Callback=function(v)
+if not unlocked then return end
+game.Players.LocalPlayer.TemporaryData.Currencies.Amethyst.Value=v
+end
+})
+
+VisualTab:CreateSlider({
+Name="Silver (Visual)",
+Range={0,1000000},
+Increment=1,
+CurrentValue=0,
+Callback=function(v)
+if not unlocked then return end
+game.Players.LocalPlayer.TemporaryData.Currencies.Silver.Value=v
+end
+})
+
+VisualTab:CreateSlider({
+Name="Boost (Visual)",
+Range={0,1000000},
+Increment=1,
+CurrentValue=0,
+Callback=function(v)
+if not unlocked then return end
+game.Players.LocalPlayer.Data.Currencies.Boosts.Value=v
+end
+})
+
+VisualTab:CreateSlider({
+Name="Deceving Dust (Visual)",
+Range={0,1000000},
+Increment=1,
+CurrentValue=0,
+Callback=function(v)
+if not unlocked then return end
+game.Players.LocalPlayer.Data.Currencies.DeceivingDust.Value=v
+end
+})
+
+VisualTab:CreateSlider({
+Name="Revive (Visual)",
+Range={0,1000000},
+Increment=1,
+CurrentValue=0,
+Callback=function(v)
+if not unlocked then return end
+game.Players.LocalPlayer.Data.Currencies.Revives.Value=v
+end
+})
+
+VisualTab:CreateSlider({
+Name="Shard (Visual)",
+Range={0,1000000},
+Increment=1,
+CurrentValue=0,
+Callback=function(v)
+if not unlocked then return end
+game.Players.LocalPlayer.Data.Currencies.Shards.Value=v
 end
 })
