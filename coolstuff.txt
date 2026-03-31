@@ -1,0 +1,352 @@
+local Rayfield=loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
+
+local Window=Rayfield:CreateWindow({
+Name="Paradox Hub",
+LoadingTitle="Paradox Hub",
+LoadingSubtitle="By Tomix and Pawelxx1212",
+ConfigurationSaving={Enabled=false,FolderName="ParadoxHub",FileName="Config"},
+Discord={Enabled=true,Invite="legit-mods-1086994640735060019",RememberJoins=true}
+})
+
+local unlocked=false
+
+local gui=Instance.new("ScreenGui",game.CoreGui)
+gui.Name="ParadoxCenter"
+
+local img=Instance.new("ImageLabel",gui)
+img.AnchorPoint=Vector2.new(.5,.5)
+img.Position=UDim2.new(.5,0,.5,0)
+img.Size=UDim2.new(0,240,0,240)
+img.BackgroundTransparency=1
+img.Image="rbxassetid://3207183074"
+img.ImageTransparency=.25
+
+local KeyTab=Window:CreateTab("Key")
+local PlayerTab=Window:CreateTab("👥 Player")
+local GameTab=Window:CreateTab("🎮 Game")
+local ExternalTab=Window:CreateTab("📜 External Scripts")
+local MiscTab=Window:CreateTab("🧩 Misc")
+
+KeyTab:CreateInput({
+Name="Enter Key",
+PlaceholderText="Key",
+Callback=function(text)
+local s,r=pcall(function()
+return game:HttpGet("https://randomstuff-jkry.vercel.app/key.txt")
+end)
+if s then
+for key in string.gmatch(r,"[^\r\n]+") do
+if text==key then
+unlocked=true
+Rayfield:Notify({Title="Paradox Hub",Content="Key Accepted",Duration=5})
+return
+end
+end
+Rayfield:Notify({Title="Paradox Hub",Content="Invalid Key",Duration=5})
+end
+end
+})
+
+KeyTab:CreateButton({
+Name="Copy Key System (Paste in browser)",
+Callback=function()
+setclipboard("work.ink/2st8/ParadoxHubKey")
+end
+})
+
+Rayfield:Notify({Title="Paradox Hub",Content="Executed",Duration=5})
+
+PlayerTab:CreateSlider({
+Name="SpeedBoostExtra",
+Range={0,100},
+Increment=1,
+CurrentValue=0,
+Callback=function(v)
+if not unlocked then return end
+local h=game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+if h then h:SetAttribute("SpeedBoostExtra",v) end
+end
+})
+
+local espEnabled=false
+local espObjects={}
+
+PlayerTab:CreateToggle({
+Name="Player ESP",
+Callback=function(v)
+if not unlocked then return end
+espEnabled=v
+if not v then
+for _,o in pairs(espObjects) do
+o:Destroy()
+end
+espObjects={}
+end
+end
+})
+
+local fullbright=false
+local fbConn
+
+PlayerTab:CreateToggle({
+Name="Fullbright",
+Callback=function(v)
+if not unlocked then return end
+fullbright=v
+if fbConn then fbConn:Disconnect() fbConn=nil end
+
+if v then
+local lighting=game:GetService("Lighting")
+fbConn=game:GetService("RunService").RenderStepped:Connect(function()
+lighting.Brightness=2
+lighting.ClockTime=14
+lighting.FogEnd=100000
+lighting.GlobalShadows=false
+lighting.Ambient=Color3.fromRGB(255,255,255)
+lighting.OutdoorAmbient=Color3.fromRGB(255,255,255)
+end)
+else
+game:GetService("Lighting").GlobalShadows=true
+end
+end
+})
+
+game:GetService("RunService").RenderStepped:Connect(function()
+if not espEnabled then return end
+for _,plr in pairs(game.Players:GetPlayers()) do
+if plr~=game.Players.LocalPlayer then
+local char=plr.Character
+if char and char:FindFirstChild("HumanoidRootPart") then
+if not espObjects[plr] then
+local hl=Instance.new("Highlight")
+hl.FillColor=Color3.fromRGB(0,255,120)
+hl.OutlineColor=Color3.fromRGB(0,255,0)
+hl.FillTransparency=0.5
+hl.Parent=char
+espObjects[plr]=hl
+end
+else
+if espObjects[plr] then
+espObjects[plr]:Destroy()
+espObjects[plr]=nil
+end
+end
+end
+end
+end)
+
+PlayerTab:CreateSlider({
+Name="Max Sanity",
+Range={0,1000},
+Increment=1,
+CurrentValue=100,
+Callback=function(v)
+if not unlocked then return end
+local h=game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+if h then h:SetAttribute("MaxSanity",v) end
+end
+})
+
+PlayerTab:CreateSlider({
+Name="Sanity",
+Range={0,1000},
+Increment=1,
+CurrentValue=100,
+Callback=function(v)
+if not unlocked then return end
+local h=game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+if h then h:SetAttribute("Sanity",v) end
+end
+})
+
+PlayerTab:CreateButton({
+Name="Reset Character",
+Callback=function()
+if not unlocked then return end
+game.Players.LocalPlayer.Character.Humanoid.Health=0
+end
+})
+
+local noclipConn
+PlayerTab:CreateToggle({
+Name="Noclip",
+Callback=function(v)
+if not unlocked then return end
+if noclipConn then noclipConn:Disconnect() noclipConn=nil end
+if v then
+noclipConn=game:GetService("RunService").Stepped:Connect(function()
+local c=game.Players.LocalPlayer.Character
+if c then
+for _,p in pairs(c:GetDescendants()) do
+if p:IsA("BasePart") then p.CanCollide=false end
+end
+end
+end)
+else
+local c=game.Players.LocalPlayer.Character
+if c then
+for _,p in pairs(c:GetDescendants()) do
+if p:IsA("BasePart") then p.CanCollide=true end
+end
+end
+end
+end
+})
+
+local flyConn
+PlayerTab:CreateToggle({
+Name="Fly",
+Callback=function(v)
+if not unlocked then return end
+if flyConn then flyConn:Disconnect() flyConn=nil end
+if v then
+flyConn=game:GetService("RunService").Heartbeat:Connect(function()
+local char=game.Players.LocalPlayer.Character
+if not char then return end
+local hrp=char:FindFirstChild("HumanoidRootPart")
+if not hrp then return end
+local cam=workspace.CurrentCamera
+local dir=Vector3.zero
+local uis=game:GetService("UserInputService")
+if uis:IsKeyDown(Enum.KeyCode.W) then dir=dir+cam.CFrame.LookVector end
+if uis:IsKeyDown(Enum.KeyCode.S) then dir=dir-cam.CFrame.LookVector end
+if uis:IsKeyDown(Enum.KeyCode.A) then dir=dir-cam.CFrame.RightVector end
+if uis:IsKeyDown(Enum.KeyCode.D) then dir=dir+cam.CFrame.RightVector end
+if uis:IsKeyDown(Enum.KeyCode.Space) then dir=dir+Vector3.new(0,1,0) end
+if uis:IsKeyDown(Enum.KeyCode.LeftControl) then dir=dir-Vector3.new(0,1,0) end
+hrp.Velocity=dir*80
+end)
+end
+end
+})
+
+local infJump=false
+PlayerTab:CreateToggle({
+Name="Infinite Jump",
+Callback=function(v)
+if not unlocked then return end
+infJump=v
+end
+})
+
+PlayerTab:CreateSlider({
+Name="Jump Height",
+Range={7,100},
+Increment=1,
+CurrentValue=7,
+Callback=function(v)
+if not unlocked then return end
+local h=game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+if h then
+h.UseJumpPower=false
+h.JumpHeight=v
+end
+end
+})
+
+game:GetService("UserInputService").JumpRequest:Connect(function()
+if infJump then
+local h=game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+if h then h:ChangeState("Jumping") end
+end
+end)
+
+GameTab:CreateToggle({
+Name="Instant Interact",
+Callback=function(v)
+if not unlocked then return end
+if v then
+for _,p in pairs(workspace:GetDescendants()) do
+if p:IsA("ProximityPrompt") then p.HoldDuration=0 end
+end
+workspace.DescendantAdded:Connect(function(o)
+if o:IsA("ProximityPrompt") then o.HoldDuration=0 end
+end)
+end
+end
+})
+
+GameTab:CreateToggle({
+Name="Bigger Reach",
+Callback=function(v)
+if not unlocked then return end
+local DESIRED_DISTANCE=15
+local function updatePrompt(p)
+if p:IsA("ProximityPrompt") then
+p.MaxActivationDistance=DESIRED_DISTANCE
+end
+end
+for _,o in ipairs(workspace:GetDescendants()) do
+updatePrompt(o)
+end
+workspace.DescendantAdded:Connect(function(o)
+updatePrompt(o)
+end)
+end
+})
+
+ExternalTab:CreateButton({
+Name="Infinite Foundation Crucifix (by Indexell)",
+Callback=function()
+if not unlocked then return end
+_G.CR_Uses=1000000
+_G.CR_IsCurious=false
+_G.CR_HoldKeyRequired="false"
+loadstring(game:HttpGet("https://raw.githubusercontent.com/IdkMyNameLoll/PublicScripts/refs/heads/main/crucifix_E_A_A"))()
+end
+})
+
+ExternalTab:CreateButton({
+Name="Seek Gun (by [Idk])",
+Callback=function()
+if not unlocked then return end
+loadstring(game:HttpGet("https://raw.githubusercontent.com/notpoiu/Scripts/main/seekgun.lua"))()
+end
+})
+
+ExternalTab:CreateButton({
+Name="Guiding Shakelight",
+Callback=function()
+if not unlocked then return end
+_G.Model = Guiding
+loadstring(game:HttpGet("https://raw.githubusercontent.com/Matthew201322/Doors-Scriptee/refs/heads/main/Shakelight.luau", true))()
+end
+})
+
+
+MiscTab:CreateToggle({
+Name="Anti AFK",
+Callback=function(v)
+if not unlocked then return end
+if v then
+game.Players.LocalPlayer.Idled:Connect(function()
+game:GetService("VirtualUser"):Button2Down(Vector2.new())
+game:GetService("VirtualUser"):Button2Up(Vector2.new())
+end)
+end
+end
+})
+
+MiscTab:CreateButton({
+Name="Rejoin",
+Callback=function()
+if not unlocked then return end
+game:GetService("TeleportService"):Teleport(game.PlaceId,game.Players.LocalPlayer)
+end
+})
+
+MiscTab:CreateButton({
+Name="Copy JobId",
+Callback=function()
+if not unlocked then return end
+setclipboard(game.JobId)
+end
+})
+
+MiscTab:CreateButton({
+Name="Server Hop",
+Callback=function()
+if not unlocked then return end
+game:GetService("TeleportService"):Teleport(game.PlaceId)
+end
+})
